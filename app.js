@@ -290,6 +290,13 @@ class ImageConverter {
     }
 
     setupKeyboardShortcuts() {
+        // Toggle Shortcuts Panel
+        if (this.shortcutsBtn) {
+            this.shortcutsBtn.addEventListener('click', () => {
+                this.shortcutsPanel.classList.toggle('active');
+            });
+        }
+
         document.addEventListener('keydown', (e) => {
             const ctrl = e.ctrlKey || e.metaKey;
             if (ctrl && e.key === 'u') {
