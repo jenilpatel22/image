@@ -1,108 +1,114 @@
 # 🖼️ Image Converter Pro v2.0
 
+![Image Converter Pro Banner](assets/promo_large_tile.png)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1.svg)](https://opensource.org/licenses/MIT)
 [![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-a855f7.svg)](#)
 [![JS: ES2024](https://img.shields.io/badge/JavaScript-ES2024-f7df1e.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Privacy: 100% Local](https://img.shields.io/badge/Privacy-100%25_Local-10b981.svg)](#)
+[![Privacy: 100% Local](https://img.shields.io/badge/Privacy-100%25_Local-10b981.svg)](SECURITY.md)
 
-**Studio-grade image processing, right in your browser. No uploads. No limits. Just precision.**
+**The ultimate studio-grade image processing suite. 100% local, no uploads, and zero limits.**
 
-Image Converter Pro is a high-performance, privacy-focused media suite designed for creators, developers, and photographers. Effortlessly convert, resize, and optimize thousands of images simultaneously using a platform-native experience built for the modern web.
+Image Converter Pro is a high-performance, privacy-focused media powerhouse designed for creators, developers, and power users. Effortlessly batch convert, resize, and optimize thousands of images simultaneously with a premium, dashboard-native experience.
 
 ---
 
-## 🚀 Key Innovation: Version 2.0 "Pro"
+## 🚀 Pro Features: Pure Performance
 
 | Feature | Description |
 | :--- | :--- |
-| **🎨 Neural Glassmorphism** | A stunning high-contrast dark theme with 12px depth blurs and fluid micro-animations. |
-| **📋 Universal Paste** | Instantly add images to your queue via `Ctrl+V` from web, apps, or screenshots. |
-| **🎭 Production Presets** | One-click output for iOS/Android Icons, Favicons, and Social Media profiles. |
-| **📽️ Precision Compare** | Side-by-side binary comparison with real-time compression ratio analytics. |
-| **⌨️ Shortcut-First** | Designed for power users with a full suite of keyboard-driven commands. |
-| **🛡️ Zero-Knowledge** | All processing is 100% client-side. Your data never leaves your local machine. |
+| **🎨 Neural Glassmorphism** | Stunning dashboard with high-contrast depth blurs and fluid micro-animations. |
+| **📋 Universal Paste** | Instantly add images via `Ctrl+V` (Clipboard) from web, apps, or screenshots. |
+| **🎭 Factory Presets** | One-click automation for iOS/Android Icons, Favicons, and Social Media packs. |
+| **⌨️ Shortcut-Driven** | Designed for power users with a unified master shortcut command system. |
+| **🛡️ Privacy First** | All processing is 100% client-side. Your media never leaves your device. |
+| **📱 Full Ecosystem** | Consistent premium experience across Web, Desktop, and Chrome Extension. |
 
 ---
 
-## 🛠️ Performance Engine
+## 🛠️ The Processing Engine
 
 ### 🧩 Massive Format Support
-The most versatile browser converter on the market.
-- **Input/Output**: `PNG`, `JPG`, `WebP`, `AVIF`, `HEIC`, `ICO`, `SVG`, `BMP`, `TIFF`, and more.
-- **DPI Scaling**: Maintain print-quality resolution during digital conversion.
+The most versatile local converter on the market.
+- **Support Matrix**: `PNG`, `JPG`, `WebP`, `AVIF`, `HEIC`, `ICO`, `SVG`, `BMP`, `TIFF`, and `GIF`.
+- **Batch Export**: Process one image into 50+ variations or 1000+ images into a single ZIP.
+- **Smart Scaling**: Maintain print-quality resolution (DPI) during digital conversion.
 
-### 🗜️ Smart Compression
-- **Target Size Engine**: Uses binary search algorithms to hit exact file size requirements (e.g. "Under 100KB") without visual artifacting.
-- **Auto-Sharpening**: Intelligent filtering for downscaled high-resolution imagery.
-
-### 📐 Multi-Scale Batching
-- Define **Custom Size Lists** and watch the engine generate 50+ variations for every single image you upload. Perfect for building asset packs.
+### 🗜️ Intelligent Optimization
+- **Target Size Engine**: Uses high-performance binary search to hit exact file size targets (e.g. "Under 100KB") without sacrificing visual quality.
+- **Auto-Sharpening**: Proprietary filtering for maintaining crisp edges on downscaled assets.
 
 ---
 
-## ⌨️ Power-User Shortcuts
+## ⌨️ Master Keyboard Shortcuts
 
-Optimize your workflow with these native commands:
+Optimize your workflow with a single hand:
 
-| Command | Action |
+| Shortcut | Command |
 | :--- | :--- |
-| `Ctrl + U` | Open File Browser |
-| `Ctrl + V` | **Paste from Clipboard** |
-| `Ctrl + Enter` | Start Batch Process All |
-| `Ctrl + D` | Download All (ZIP/Individual) |
-| `Ctrl + Z` | Clear Workspace |
-| `Ctrl + H` | Toggle Shortcuts Panel |
-| `Esc` | Close Preview / Modals |
+| `Ctrl + U` | **Upload** New Assets |
+| `Ctrl + V` | **Paste** from Clipboard |
+| `Ctrl + Enter` | **Process** All |
+| `Ctrl + D` | **Download** Workspace |
+| `Ctrl + Z` | **Clear** All Data |
+| `Ctrl + H` | Toggle **Shortcuts Dashboard** |
+| `Esc` | Close Gallery / Modals |
 
 ---
 
-## � Multi-Platform Ecosystem
+## 🌍 Multi-Platform Ecosystem
 
-- **Web Portal**: Run instantly via `index.html`. No dependencies.
-- **Desktop Pro**: Standalone [Electron app](desktop-app/) for high-memory tasks.
-- **Chrome Extension**: Injection-based conversion via right-click contextual menu.
+| Platform | Best For... | Entry Point |
+| :--- | :--- | :--- |
+| **Web Dashboard** | Rapid, browser-based conversions | `index.html` |
+| **Desktop Pro** | Isolated, high-memory local tasks | [desktop-app/](desktop-app/) |
+| **Chrome Extension** | Context-aware, right-click workflow | [chrome-extension/](chrome-extension/) |
 
 ---
 
-## � Architecture
+## 🏗️ Project Architecture
 
 ```bash
 image-converter-pro/
-├── core/             # Base processing logic (Shared)
-├── assets/           # High-fidelity SVG icons and design tokens
-├── desktop-app/      # Native Electron wrapper
-├── chrome-extension/ # Browser-level native integration
-└── index.html        # Main Entry Point
+├── chrome-extension/ # Chrome Store optimized version
+├── desktop-app/      # Electron-powered native desktop app
+├── assets/           # Premium design tokens & promotional tiles
+├── SECURITY.md       # Privacy-first disclosure & repo policy
+├── index.html        # Main Entry Point
+├── styles.css        # Premium Glassmorphism Design System
+└── app.js            # Unified Core Processing Engine
 ```
 
 ---
 
 ## 🚦 Quick Start
 
-### Web Dashboard
-1. Launch `index.html` in a modern browser (Chrome/Edge/Safari).
-2. **Paste** or **Drop** your images.
-3. Select an **Output Profile** (e.g., "WebP Optimized").
-4. Hit **Process All** and download your high-speed ZIP.
+### Browser / Web
+1. Launch `index.html` in a modern browser.
+2. **Paste** or **Drop** your media.
+3. Select your **Output Profile** (e.g., "Google WebP Recommended").
+4. Hit **Process All** and collect your Asset Pack.
 
-### Desktop build
+### Desktop Native (Build)
 ```bash
-git clone https://github.com/username/image-converter-pro.git
-cd image-converter-pro/desktop-app
+# Clone the repo
+git clone https://github.com/jenilpatel22/image.git
+# Launch the desktop environment
+cd desktop-app
 npm install && npm start
 ```
 
 ---
 
 ## 🤝 Roadmap
-- [ ] WebGPU-accelerated mass processing.
-- [ ] Multi-image layer blending (Watermarking).
-- [ ] Video-to-GIF / WebP Animation converter.
+- [ ] WebGPU hardware acceleration for mass processing.
+- [ ] Adaptive Batch Watermarking.
+- [ ] Integrated Lottie and SVG Animation compressor.
 
-## 📄 License
-This project is licensed under the **MIT License**. Use it, break it, build it better.
+## 📄 Security & License
+- **Security**: Please review our [SECURITY.md](SECURITY.md) for vulnerability reporting.
+- **License**: Licensed under **MIT**. Break it, build it, love it.
 
 ---
----
+
 **Crafted with ❤️ by [Subhan Haider](https://github.com/Subhan-Haider)**
-
