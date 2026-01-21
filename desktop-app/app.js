@@ -144,6 +144,10 @@ class ImageConverter {
         this.percentButtons = document.querySelectorAll('.percent-btn');
         this.themeToggle = document.getElementById('themeToggle');
         this.themeIcon = this.themeToggle?.querySelector('.theme-icon');
+        this.imageCount = document.getElementById('imageCount');
+        this.imageCountBadge = document.getElementById('imageCountBadge');
+        this.shortcutsBtn = document.getElementById('shortcutsBtn');
+        this.shortcutsPanel = document.getElementById('shortcutsPanel');
         this.customSizeListSection = document.getElementById('customSizeListSection');
         this.newSizeWidth = document.getElementById('newSizeWidth');
         this.newSizeHeight = document.getElementById('newSizeHeight');
@@ -180,6 +184,9 @@ class ImageConverter {
         if (this.fileInput) {
             this.fileInput.addEventListener('change', (e) => this.handleFiles(e.target.files));
         }
+
+        // Global Paste Support
+        window.addEventListener('paste', (e) => this.handlePaste(e));
 
         // Folder import checkbox
         if (this.folderImport) {
@@ -371,6 +378,13 @@ class ImageConverter {
     }
 
     setupKeyboardShortcuts() {
+        // Toggle Shortcuts Panel
+        if (this.shortcutsBtn) {
+            this.shortcutsBtn.addEventListener('click', () => {
+                this.shortcutsPanel.classList.toggle('active');
+            });
+        }
+
         document.addEventListener('keydown', (e) => {
             const ctrl = e.ctrlKey || e.metaKey;
             if (ctrl && e.key === 'u') {
@@ -675,6 +689,26 @@ class ImageConverter {
         this.updateUI();
     }
 
+    handlePaste(e) {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+
+        const files = [];
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf('image') !== -1) {
+                const blob = items[i].getAsFile();
+                if (blob) {
+                    const file = new File([blob], `pasted_image_${Date.now()}_${i}.png`, { type: blob.type });
+                    files.push(file);
+                }
+            }
+        }
+
+        if (files.length > 0) {
+            this.handleFiles(files);
+        }
+    }
+
     async openFileDialog() {
         if (window.electronAPI) {
             // Use Electron file dialog
@@ -783,11 +817,14 @@ class ImageConverter {
 
     updateUI() {
         if (this.images.length > 0) {
+            if (this.imageCountBadge) this.imageCountBadge.style.display = 'block';
+            if (this.imageCount) this.imageCount.textContent = this.images.length;
             this.settingsPanel.style.display = 'block';
             this.imagesGrid.style.display = 'block';
             this.updateImageGrid();
             this.updateBulkActionsUI();
         } else {
+            if (this.imageCountBadge) this.imageCountBadge.style.display = 'none';
             this.settingsPanel.style.display = 'none';
             this.imagesGrid.style.display = 'none';
             this.selectedImages.clear();

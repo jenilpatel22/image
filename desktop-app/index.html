@@ -14,9 +14,14 @@
     <div class="container">
         <header>
             <div class="header-top">
-                <button class="theme-toggle" id="themeToggle" title="Toggle Light/Dark Theme">
-                    <span class="theme-icon">🌙</span>
-                </button>
+                <div class="header-actions">
+                    <div class="image-count-badge" id="imageCountBadge" style="display: none;">
+                        <span id="imageCount">0</span> Images
+                    </div>
+                    <button class="theme-toggle" id="themeToggle" title="Toggle Light/Dark Theme">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
             </div>
             <div class="logo-container">
                 <img src="../favicon.svg" alt="Image Converter Pro Logo" class="header-logo">
@@ -35,7 +40,7 @@
                         <line x1="12" y1="3" x2="12" y2="15"></line>
                     </svg>
                     <h2>Drag & Drop Image(s) Here</h2>
-                    <p>or click to browse files (single or multiple images)</p>
+                    <p>or click to browse files, or <b>Paste (Ctrl+V)</b></p>
                     <p class="formats">Supports: PNG, JPG, JPEG, WEBP, BMP, TIFF, GIF, SVG, AVIF, HEIC</p>
                     <p class="formats" style="margin-top: 10px; font-weight: 600;">✓ Upload 1 image or many images at
                         once</p>
@@ -475,9 +480,35 @@
     </div>
 
     <footer>
-        <p>🔒 All processing is done locally. Your images never leave your computer.</p>
-        <p>🖥️ Desktop Application - No browser required</p>
+        <p>🔒 Data Privacy: No imagery leaves your device. All processing is 100% local.</p>
+        <p>Built with ❤️ by <a href="https://github.com/Subhan-Haider" target="_blank" class="credit-link">Subhan
+                Haider</a></p>
     </footer>
+
+    <!-- Keyboard Shortcuts -->
+    <div class="keyboard-shortcuts">
+        <div class="shortcuts-panel" id="shortcutsPanel">
+            <h4 style="margin-bottom: 1rem;">⌨️ Master Shortcuts</h4>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between;"><span>Upload</span> <kbd>Ctrl + U</kbd>
+                </div>
+                <div style="display: flex; justify-content: space-between;"><span>Process</span> <kbd>Ctrl + Enter</kbd>
+                </div>
+                <div style="display: flex; justify-content: space-between;"><span>Clear</span> <kbd>Ctrl + Z</kbd></div>
+                <div style="display: flex; justify-content: space-between;"><span>Download</span> <kbd>Ctrl + D</kbd>
+                </div>
+                <div style="display: flex; justify-content: space-between;"><span>History</span> <kbd>Ctrl + H</kbd>
+                </div>
+            </div>
+        </div>
+        <button class="shortcuts-btn" id="shortcutsBtn" title="Keyboard Shortcuts">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        </button>
+    </div>
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>

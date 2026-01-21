@@ -15,7 +15,6 @@ class ImageConverter {
         this.setupEventListeners();
         this.checkFormatSupport();
         this.setupKeyboardShortcuts();
-        this.setupAutoTheme();
         // Load async data
         this.initializeAsync();
     }
@@ -159,6 +158,10 @@ class ImageConverter {
         this.percentButtons = document.querySelectorAll('.percent-btn');
         this.themeToggle = document.getElementById('themeToggle');
         this.themeIcon = this.themeToggle?.querySelector('.theme-icon');
+        this.imageCountBadge = document.getElementById('imageCountBadge');
+        this.imageCount = document.getElementById('imageCount');
+        this.shortcutsBtn = document.getElementById('shortcutsBtn');
+        this.shortcutsPanel = document.getElementById('shortcutsPanel');
         this.customSizeListSection = document.getElementById('customSizeListSection');
         this.newSizeWidth = document.getElementById('newSizeWidth');
         this.newSizeHeight = document.getElementById('newSizeHeight');
@@ -196,6 +199,9 @@ class ImageConverter {
         if (this.fileInput) {
             this.fileInput.addEventListener('change', (e) => this.handleFiles(e.target.files));
         }
+
+        // Global Paste Support
+        window.addEventListener('paste', (e) => this.handlePaste(e));
 
         // Folder import checkbox
         if (this.folderImport) {
@@ -496,6 +502,13 @@ class ImageConverter {
     }
 
     setupKeyboardShortcuts() {
+        // Toggle Shortcuts Panel
+        if (this.shortcutsBtn) {
+            this.shortcutsBtn.addEventListener('click', () => {
+                this.shortcutsPanel.classList.toggle('active');
+            });
+        }
+
         document.addEventListener('keydown', (e) => {
             const ctrl = e.ctrlKey || e.metaKey;
             if (ctrl && e.key === 'u') {
@@ -522,27 +535,7 @@ class ImageConverter {
         });
     }
 
-    setupAutoTheme() {
-        if (this.autoTheme?.checked) {
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.body.classList.toggle('light-theme', !prefersDark);
-            this.updateThemeIcon(!prefersDark);
 
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-                document.body.classList.toggle('light-theme', !e.matches);
-                this.updateThemeIcon(!e.matches);
-            });
-        }
-
-        this.autoTheme?.addEventListener('change', (e) => {
-            if (e.target.checked) {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.body.classList.toggle('light-theme', !prefersDark);
-                this.updateThemeIcon(!prefersDark);
-                localStorage.removeItem('imageConverter_theme'); // Clear manual preference
-            }
-        });
-    }
 
     async loadUserPresets() {
         if (this.isChromeExtension) {
@@ -966,6 +959,26 @@ class ImageConverter {
         this.updateUI();
     }
 
+    handlePaste(e) {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+
+        const files = [];
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf('image') !== -1) {
+                const blob = items[i].getAsFile();
+                if (blob) {
+                    const file = new File([blob], `pasted_image_${Date.now()}_${i}.png`, { type: blob.type });
+                    files.push(file);
+                }
+            }
+        }
+
+        if (files.length > 0) {
+            this.handleFiles(files);
+        }
+    }
+
     loadImage(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -1013,12 +1026,15 @@ class ImageConverter {
 
     updateUI() {
         if (this.images.length > 0) {
+            if (this.imageCountBadge) this.imageCountBadge.style.display = 'block';
+            if (this.imageCount) this.imageCount.textContent = this.images.length;
             this.settingsPanel.style.display = 'block';
             this.imagesGrid.style.display = 'block';
             this.updateImageGrid();
             this.updateBulkActionsUI();
             this.updateQuickActions();
         } else {
+            if (this.imageCountBadge) this.imageCountBadge.style.display = 'none';
             this.settingsPanel.style.display = 'none';
             this.imagesGrid.style.display = 'none';
             this.selectedImages.clear();
