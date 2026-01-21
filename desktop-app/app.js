@@ -14,7 +14,6 @@ class ImageConverter {
         this.setupEventListeners();
         this.checkFormatSupport();
         this.setupKeyboardShortcuts();
-        this.setupAutoTheme();
     }
 
     initializePresets() {
@@ -371,12 +370,6 @@ class ImageConverter {
         }
     }
 
-    updateThemeIcon(isLight) {
-        if (this.themeIcon) {
-            this.themeIcon.textContent = isLight ? '☀️' : '🌙';
-        }
-    }
-
     setupKeyboardShortcuts() {
         document.addEventListener('keydown', (e) => {
             const ctrl = e.ctrlKey || e.metaKey;
@@ -404,27 +397,7 @@ class ImageConverter {
         });
     }
 
-    setupAutoTheme() {
-        if (this.autoTheme?.checked) {
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.body.classList.toggle('light-theme', !prefersDark);
-            this.updateThemeIcon(!prefersDark);
 
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-                document.body.classList.toggle('light-theme', !e.matches);
-                this.updateThemeIcon(!e.matches);
-            });
-        }
-
-        this.autoTheme?.addEventListener('change', (e) => {
-            if (e.target.checked) {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.body.classList.toggle('light-theme', !prefersDark);
-                this.updateThemeIcon(!prefersDark);
-                localStorage.removeItem('imageConverter_theme'); // Clear manual preference
-            }
-        });
-    }
 
     loadUserPresets() {
         try {

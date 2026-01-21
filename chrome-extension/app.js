@@ -19,7 +19,7 @@ class ImageConverter {
         // Load async data
         this.initializeAsync();
     }
-    
+
     async initializeAsync() {
         // Load presets and history asynchronously
         this.userPresets = await this.loadUserPresets();
@@ -191,19 +191,19 @@ class ImageConverter {
         this.uploadArea.addEventListener('dragover', this.handleDragOver.bind(this));
         this.uploadArea.addEventListener('dragleave', this.handleDragLeave.bind(this));
         this.uploadArea.addEventListener('drop', this.handleDrop.bind(this));
-        
+
         // File input (fallback for browser compatibility)
         if (this.fileInput) {
             this.fileInput.addEventListener('change', (e) => this.handleFiles(e.target.files));
         }
-        
+
         // Folder import checkbox
         if (this.folderImport) {
             this.folderImport.addEventListener('change', (e) => {
                 // Folder import handled via Electron dialog
             });
         }
-        
+
         // Resize type change
         this.resizeType.addEventListener('change', (e) => {
             const type = e.target.value;
@@ -278,7 +278,7 @@ class ImageConverter {
                 this.closeSizeEditModal();
             }
         });
-        
+
         // Settings
         this.quality.addEventListener('input', (e) => {
             this.qualityValue.textContent = e.target.value;
@@ -325,7 +325,7 @@ class ImageConverter {
         this.convertBtn.addEventListener('click', () => this.convertAll());
         this.clearBtn.addEventListener('click', () => this.clearAll());
         this.downloadAllBtn.addEventListener('click', () => this.downloadAll());
-        
+
         // Quick Actions - Use arrow functions to preserve 'this' context
         const quickCrop = document.getElementById('quickCrop');
         const quickRotate = document.getElementById('quickRotate');
@@ -335,7 +335,7 @@ class ImageConverter {
         const quickWatermark = document.getElementById('quickWatermark');
         const quickMetadata = document.getElementById('quickMetadata');
         const quickRename = document.getElementById('quickRename');
-        
+
         if (quickCrop) quickCrop.addEventListener('click', () => this.openCropModal());
         if (quickRotate) quickRotate.addEventListener('click', () => this.rotateImage(90));
         if (quickFlipH) quickFlipH.addEventListener('click', () => this.flipImage('horizontal'));
@@ -344,18 +344,18 @@ class ImageConverter {
         if (quickWatermark) quickWatermark.addEventListener('click', () => this.openWatermarkModal());
         if (quickMetadata) quickMetadata.addEventListener('click', () => this.openMetadataModal());
         if (quickRename) quickRename.addEventListener('click', () => this.openRenameModal());
-        
+
         // Add event listeners for crop controls
         const cropX = document.getElementById('cropX');
         const cropY = document.getElementById('cropY');
         const cropWidth = document.getElementById('cropWidth');
         const cropHeight = document.getElementById('cropHeight');
-        
+
         if (cropX) cropX.addEventListener('input', () => this.updateCropPreview());
         if (cropY) cropY.addEventListener('input', () => this.updateCropPreview());
         if (cropWidth) cropWidth.addEventListener('input', () => this.updateCropPreview());
         if (cropHeight) cropHeight.addEventListener('input', () => this.updateCropPreview());
-        
+
         // Modal close buttons
         const cancelCropBtn = document.getElementById('cancelCropBtn');
         const applyCropBtn = document.getElementById('applyCropBtn');
@@ -368,7 +368,7 @@ class ImageConverter {
         const exportMetadataBtn = document.getElementById('exportMetadataBtn');
         const cancelRenameBtn = document.getElementById('cancelRenameBtn');
         const applyRenameBtn = document.getElementById('applyRenameBtn');
-        
+
         if (cancelCropBtn) cancelCropBtn.addEventListener('click', () => this.closeModal('cropModal'));
         if (applyCropBtn) applyCropBtn.addEventListener('click', () => this.applyCrop());
         if (resetCropBtn) resetCropBtn.addEventListener('click', () => this.resetCrop());
@@ -380,7 +380,7 @@ class ImageConverter {
         if (exportMetadataBtn) exportMetadataBtn.addEventListener('click', () => this.exportMetadata());
         if (cancelRenameBtn) cancelRenameBtn.addEventListener('click', () => this.closeModal('renameModal'));
         if (applyRenameBtn) applyRenameBtn.addEventListener('click', () => this.applyRename());
-        
+
         // Watermark type change
         const watermarkType = document.getElementById('watermarkType');
         const watermarkTextGroup = document.getElementById('watermarkTextGroup');
@@ -392,7 +392,7 @@ class ImageConverter {
                 if (watermarkImageGroup) watermarkImageGroup.style.display = isText ? 'none' : 'block';
             });
         }
-        
+
         // Optimize quality slider
         const optimizeQuality = document.getElementById('optimizeQuality');
         const optimizeQualityValue = document.getElementById('optimizeQualityValue');
@@ -402,7 +402,7 @@ class ImageConverter {
                 this.updateOptimizePreview();
             });
         }
-        
+
         // Watermark opacity slider
         const watermarkOpacity = document.getElementById('watermarkOpacity');
         const watermarkOpacityValue = document.getElementById('watermarkOpacityValue');
@@ -412,7 +412,7 @@ class ImageConverter {
                 this.updateWatermarkPreview();
             });
         }
-        
+
         // Rename pattern change
         const renamePattern = document.getElementById('renamePattern');
         const renameCustomGroup = document.getElementById('renameCustomGroup');
@@ -422,13 +422,13 @@ class ImageConverter {
                 this.updateRenamePreview();
             });
         }
-        
+
         // Rename input change
         const renameCustom = document.getElementById('renameCustom');
         const renameStartNumber = document.getElementById('renameStartNumber');
         if (renameCustom) renameCustom.addEventListener('input', () => this.updateRenamePreview());
         if (renameStartNumber) renameStartNumber.addEventListener('input', () => this.updateRenamePreview());
-        
+
         // Bulk actions
         if (this.selectAllBtn) {
             this.selectAllBtn.addEventListener('click', () => this.selectAllImages());
@@ -456,34 +456,36 @@ class ImageConverter {
 
     loadThemePreference() {
         const savedTheme = localStorage.getItem('imageConverter_theme');
-        if (savedTheme === 'light') {
-            document.body.classList.add('light-theme');
-            this.updateThemeIcon(true);
-        } else if (savedTheme === 'dark') {
-            document.body.classList.remove('light-theme');
-            this.updateThemeIcon(false);
+        if (savedTheme) {
+            const isLight = savedTheme === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            this.updateThemeIcon(isLight);
         } else {
-            // Use system preference if auto-theme is enabled
-            if (this.autoTheme?.checked) {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.body.classList.toggle('light-theme', !prefersDark);
-                this.updateThemeIcon(!prefersDark);
-            }
+            // Apply system preference by default
+            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+            document.body.classList.toggle('light-theme', prefersLight);
+            this.updateThemeIcon(prefersLight);
         }
+
+        // Listen for system changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            if (!localStorage.getItem('imageConverter_theme')) {
+                const isLight = !e.matches;
+                document.body.classList.toggle('light-theme', isLight);
+                this.updateThemeIcon(isLight);
+            }
+        });
     }
 
     toggleTheme() {
-        const isLight = document.body.classList.contains('light-theme');
-        document.body.classList.toggle('light-theme');
-        const newIsLight = document.body.classList.contains('light-theme');
-        this.updateThemeIcon(newIsLight);
-        
-        // Save preference
-        localStorage.setItem('imageConverter_theme', newIsLight ? 'light' : 'dark');
-        
-        // Disable auto-theme when manually toggled
-        if (this.autoTheme) {
-            this.autoTheme.checked = false;
+        const isLight = document.body.classList.toggle('light-theme');
+        this.updateThemeIcon(isLight);
+        localStorage.setItem('imageConverter_theme', isLight ? 'light' : 'dark');
+    }
+
+    updateThemeIcon(isLight) {
+        if (this.themeIcon) {
+            this.themeIcon.textContent = isLight ? '☀️' : '🌙';
         }
     }
 
@@ -525,13 +527,13 @@ class ImageConverter {
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.body.classList.toggle('light-theme', !prefersDark);
             this.updateThemeIcon(!prefersDark);
-            
+
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
                 document.body.classList.toggle('light-theme', !e.matches);
                 this.updateThemeIcon(!e.matches);
             });
         }
-        
+
         this.autoTheme?.addEventListener('change', (e) => {
             if (e.target.checked) {
                 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -618,13 +620,13 @@ class ImageConverter {
             console.error('Failed to save history:', e);
         }
     }
-    
+
     async handleURLParameters() {
         // Handle images passed via URL parameters (from context menu or content script)
         const urlParams = new URLSearchParams(window.location.search);
         const imageUrl = urlParams.get('imageUrl');
         const imagesParam = urlParams.get('images');
-        
+
         if (imageUrl) {
             await this.loadImageFromURL(imageUrl);
         } else if (imagesParam) {
@@ -634,7 +636,7 @@ class ImageConverter {
             }
         }
     }
-    
+
     async loadImageFromURL(url) {
         try {
             const response = await fetch(url);
@@ -651,7 +653,7 @@ class ImageConverter {
 
     selectPreset(preset) {
         this.currentPreset = preset;
-        
+
         // Update button states
         this.presetButtons.forEach(btn => {
             btn.classList.toggle('active', btn.dataset.preset === preset);
@@ -710,7 +712,7 @@ class ImageConverter {
             console.error('Custom size input elements not found');
             return;
         }
-        
+
         const width = parseInt(this.newSizeWidth.value);
         const height = parseInt(this.newSizeHeight.value);
         const keepAspect = this.newSizeKeepAspect.checked;
@@ -733,7 +735,7 @@ class ImageConverter {
 
         this.customSizesList.push(newSize);
         this.updateCustomSizesListUI();
-        
+
         // Clear inputs
         this.newSizeWidth.value = '';
         this.newSizeHeight.value = '';
@@ -796,7 +798,7 @@ class ImageConverter {
             console.error('Custom sizes list container not found');
             return;
         }
-        
+
         if (this.customSizesList.length === 0) {
             this.customSizesListContainer.innerHTML = '<p class="empty-message">No custom sizes added yet. Click "+ Add Size" to start building your list.</p>';
             return;
@@ -874,13 +876,13 @@ class ImageConverter {
     async handleDrop(e) {
         e.preventDefault();
         this.uploadArea.classList.remove('dragover');
-        
+
         // Check if Electron is available
         if (window.electronAPI) {
             // In Electron, we need to handle file paths from drag & drop
             const files = Array.from(e.dataTransfer.files);
             const filePaths = files.map(f => f.path || f.name);
-            
+
             for (const filePath of filePaths) {
                 try {
                     const result = await window.electronAPI.readFile(filePath);
@@ -899,22 +901,22 @@ class ImageConverter {
             const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
             this.handleFiles(files);
         }
-        
+
         this.updateUI();
     }
-    
+
     async openFileDialog() {
         if (window.electronAPI) {
             // Use Electron file dialog
             const folderMode = this.folderImport?.checked || false;
             let result;
-            
+
             if (folderMode) {
                 result = await window.electronAPI.openFolderDialog();
             } else {
                 result = await window.electronAPI.openFileDialog({ allowFolders: false });
             }
-            
+
             if (!result.canceled && result.files && result.files.length > 0) {
                 for (const fileInfo of result.files) {
                     try {
@@ -967,10 +969,10 @@ class ImageConverter {
     loadImage(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
-            
+
             reader.onload = (e) => {
                 const img = new Image();
-                
+
                 img.onload = () => {
                     resolve({
                         file: file,
@@ -982,11 +984,11 @@ class ImageConverter {
                         format: this.detectFormat(file.name, file.type)
                     });
                 };
-                
+
                 img.onerror = () => reject(new Error('Failed to load image'));
                 img.src = e.target.result;
             };
-            
+
             reader.onerror = () => reject(new Error('Failed to read file'));
             reader.readAsDataURL(file);
         });
@@ -1030,27 +1032,27 @@ class ImageConverter {
     updateImageGrid() {
         this.updateQuickActions();
         this.gridContainer.innerHTML = '';
-        
+
         this.images.forEach((imageData, index) => {
             const card = document.createElement('div');
             card.className = 'image-card';
             card.dataset.index = index;
-            
+
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
             canvas.width = 300;
             canvas.height = 200;
-            
+
             // Draw preview
             const scale = Math.min(canvas.width / imageData.width, canvas.height / imageData.height);
             const x = (canvas.width - imageData.width * scale) / 2;
             const y = (canvas.height - imageData.height * scale) / 2;
             ctx.drawImage(imageData.image, x, y, imageData.width * scale, imageData.height * scale);
-            
+
             const img = document.createElement('img');
             img.className = 'image-preview';
             img.src = canvas.toDataURL();
-            
+
             const isSelected = this.selectedImages.has(index);
             card.innerHTML = `
                 <div class="image-card-header">
@@ -1074,7 +1076,7 @@ class ImageConverter {
                     <div><strong>Dimensions:</strong> ${imageData.width} × ${imageData.height}px</div>
                 </div>
             `;
-            
+
             // Add checkbox event listener
             const checkbox = card.querySelector('.image-select-checkbox');
             if (checkbox) {
@@ -1088,7 +1090,7 @@ class ImageConverter {
                     this.updateBulkActionsUI();
                 });
             }
-            
+
             // Add event listeners for action buttons
             const actionButtons = card.querySelectorAll('[data-action]');
             actionButtons.forEach(btn => {
@@ -1099,13 +1101,13 @@ class ImageConverter {
                     this.handleImageAction(action, idx);
                 });
             });
-            
+
             this.gridContainer.appendChild(card);
         });
     }
-    
+
     async handleImageAction(action, index) {
-        switch(action) {
+        switch (action) {
             case 'delete':
                 await this.deleteImage(index);
                 break;
@@ -1123,13 +1125,13 @@ class ImageConverter {
                 break;
         }
     }
-    
+
     async deleteImage(index) {
         if (index < 0 || index >= this.images.length) return;
-        
+
         const imageName = this.images[index].name;
         let confirmDelete = true;
-        
+
         if (window.electronAPI) {
             const result = await window.electronAPI.showMessageBox({
                 type: 'question',
@@ -1142,7 +1144,7 @@ class ImageConverter {
         } else {
             confirmDelete = confirm(`Delete "${imageName}"?`);
         }
-        
+
         if (confirmDelete) {
             this.images.splice(index, 1);
             // Update selected indices - remove deleted index and shift others down
@@ -1159,15 +1161,15 @@ class ImageConverter {
             this.updateUI();
         }
     }
-    
+
     async replaceImage(index) {
         if (index < 0 || index >= this.images.length) return;
-        
+
         const wasSelected = this.selectedImages.has(index);
-        
+
         if (window.electronAPI) {
             const result = await window.electronAPI.openFileDialog({ allowFolders: false });
-            
+
             if (!result.canceled && result.files && result.files.length > 0) {
                 const fileInfo = result.files[0]; // Replace with first selected file
                 try {
@@ -1220,10 +1222,10 @@ class ImageConverter {
             input.click();
         }
     }
-    
+
     duplicateImage(index) {
         if (index < 0 || index >= this.images.length) return;
-        
+
         const originalImage = this.images[index];
         // Create a deep copy
         const duplicated = {
@@ -1232,10 +1234,10 @@ class ImageConverter {
             file: originalImage.file, // Reference to same file
             image: originalImage.image // Reference to same image
         };
-        
+
         const newIndex = index + 1;
         this.images.splice(newIndex, 0, duplicated);
-        
+
         // Update selected indices - shift indices after insertion point
         const newSelected = new Set();
         this.selectedImages.forEach(selectedIndex => {
@@ -1246,19 +1248,19 @@ class ImageConverter {
             }
         });
         this.selectedImages = newSelected;
-        
+
         this.updateUI();
     }
-    
+
     moveImage(index, direction) {
         if (index < 0 || index >= this.images.length) return;
-        
+
         const newIndex = index + direction;
         if (newIndex < 0 || newIndex >= this.images.length) return;
-        
+
         // Swap images
         [this.images[index], this.images[newIndex]] = [this.images[newIndex], this.images[index]];
-        
+
         // Update selected indices
         const wasSelected = this.selectedImages.has(index);
         const wasNewSelected = this.selectedImages.has(newIndex);
@@ -1266,10 +1268,10 @@ class ImageConverter {
         this.selectedImages.delete(newIndex);
         if (wasSelected) this.selectedImages.add(newIndex);
         if (wasNewSelected) this.selectedImages.add(index);
-        
+
         this.updateUI();
     }
-    
+
     selectAllImages() {
         this.images.forEach((_, index) => {
             this.selectedImages.add(index);
@@ -1277,13 +1279,13 @@ class ImageConverter {
         this.updateUI();
         this.updateBulkActionsUI();
     }
-    
+
     async deleteSelectedImages() {
         if (this.selectedImages.size === 0) return;
-        
+
         let confirmDelete = true;
         const count = this.selectedImages.size;
-        
+
         if (window.electronAPI) {
             const result = await window.electronAPI.showMessageBox({
                 type: 'question',
@@ -1296,7 +1298,7 @@ class ImageConverter {
         } else {
             confirmDelete = confirm(`Delete ${count} selected image(s)?`);
         }
-        
+
         if (confirmDelete) {
             // Delete in reverse order to maintain correct indices
             const sortedIndices = Array.from(this.selectedImages).sort((a, b) => b - a);
@@ -1308,13 +1310,13 @@ class ImageConverter {
             this.updateBulkActionsUI();
         }
     }
-    
+
     async clearAllImages() {
         if (this.images.length === 0) return;
-        
+
         let confirmClear = true;
         const count = this.images.length;
-        
+
         if (window.electronAPI) {
             const result = await window.electronAPI.showMessageBox({
                 type: 'question',
@@ -1327,7 +1329,7 @@ class ImageConverter {
         } else {
             confirmClear = confirm(`Remove all ${count} image(s)?`);
         }
-        
+
         if (confirmClear) {
             this.images = [];
             this.selectedImages.clear();
@@ -1335,14 +1337,14 @@ class ImageConverter {
             this.updateBulkActionsUI();
         }
     }
-    
+
     updateBulkActionsUI() {
         if (this.deleteSelectedBtn) {
             this.deleteSelectedBtn.style.display = this.selectedImages.size > 0 ? 'inline-block' : 'none';
         }
         if (this.selectAllBtn) {
-            this.selectAllBtn.textContent = this.selectedImages.size === this.images.length && this.images.length > 0 
-                ? '☐ Deselect All' 
+            this.selectAllBtn.textContent = this.selectedImages.size === this.images.length && this.images.length > 0
+                ? '☐ Deselect All'
                 : '✓ Select All';
         }
     }
@@ -1397,7 +1399,7 @@ class ImageConverter {
             formatsToGenerate = [...new Set(sizesToGenerate.map(s => s.format))];
         } else if (this.currentPreset === 'none') {
             const resizeType = this.resizeType.value;
-            
+
             if (resizeType === 'percentage') {
                 const percentage = parseInt(this.resizePercentage.value) / 100;
                 // Use first image as reference for percentage calculation
@@ -1433,7 +1435,7 @@ class ImageConverter {
 
         for (let i = 0; i < this.images.length; i++) {
             const imageData = this.images[i];
-            
+
             // Create progress item
             const progressItem = this.createProgressItem(imageData.name, i, sizesToGenerate.length);
             if (this.progressContainer) this.progressContainer.appendChild(progressItem);
@@ -1442,14 +1444,14 @@ class ImageConverter {
             for (const size of sizesToGenerate) {
                 // Use per-size format if available (for custom list), otherwise use format list
                 const formatsForThisSize = size.format ? [size.format] : formatsToGenerate;
-                
+
                 for (const formatToUse of formatsForThisSize) {
                     totalTasks++;
                     const sizeName = size.name || `${size.width || 'auto'}x${size.height || 'auto'}`;
-                    
+
                     try {
                         let converted;
-                        
+
                         // Handle max file size resize
                         if (size.maxSizeKB) {
                             converted = await this.convertToMaxFileSize(
@@ -1473,7 +1475,7 @@ class ImageConverter {
                             const sizeQuality = size.quality !== undefined ? size.quality : quality;
                             const sizeResizeMode = size.resizeMode || resizeMode;
                             const sizeBgColor = size.backgroundColor || bgColor;
-                            
+
                             // Handle keep aspect ratio for custom sizes
                             let finalWidth = size.width;
                             let finalHeight = size.height;
@@ -1507,7 +1509,7 @@ class ImageConverter {
                                 }
                             );
                         }
-                        
+
                         this.convertedImages.push(converted);
                         completedTasks++;
                     } catch (error) {
@@ -1548,7 +1550,7 @@ class ImageConverter {
                 false,
                 'original',
                 sizeName,
-                () => {}
+                () => { }
             );
 
             if (result.size <= maxSizeBytes) {
@@ -1718,7 +1720,7 @@ class ImageConverter {
             if (autoSharpening && (finalWidth < imageData.width || finalHeight < imageData.height)) {
                 const imageData_ctx = ctx.getImageData(0, 0, canvas.width, canvas.height);
                 const data = imageData_ctx.data;
-                
+
                 // Simple unsharp mask approximation
                 for (let i = 0; i < data.length; i += 4) {
                     // Light sharpening - can be enhanced with proper convolution
@@ -1748,12 +1750,12 @@ class ImageConverter {
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${finalWidth}" height="${finalHeight}" viewBox="0 0 ${finalWidth} ${finalHeight}">
     <image width="${finalWidth}" height="${finalHeight}" xlink:href="${base64Image}"/>
 </svg>`;
-                        
+
                         const svgBlob = new Blob([svgContent], { type: 'image/svg+xml' });
                         progressCallback(100);
 
                         const convertedName = this.generateFileName(imageData.name, format, sizeName);
-                        
+
                         resolve({
                             original: imageData,
                             blob: svgBlob,
@@ -1775,11 +1777,11 @@ class ImageConverter {
             // Canvas API natively supports: PNG, JPEG, WebP (browser dependent)
             // For other formats, we'll convert to a supported format
             const normalizedFormat = this.normalizeFormat(format);
-            
+
             // Determine which format Canvas can actually generate
             let canvasFormat = normalizedFormat;
             let canvasMimeType = this.getMimeType(canvasFormat);
-            
+
             // Check if format is natively supported by canvas.toBlob
             // Most browsers: PNG, JPEG, WebP
             // Limited support: AVIF (Chrome/Edge only)
@@ -1789,7 +1791,7 @@ class ImageConverter {
                 canvasFormat = 'png';
                 canvasMimeType = 'image/png';
             }
-            
+
             // Try to convert - some browsers may not support all formats
             canvas.toBlob((blob) => {
                 if (!blob) {
@@ -1799,10 +1801,10 @@ class ImageConverter {
                             reject(new Error('Failed to convert image'));
                             return;
                         }
-                        
+
                         progressCallback(100);
                         const convertedName = this.generateFileName(imageData.name, normalizedFormat, sizeName);
-                        
+
                         resolve({
                             original: imageData,
                             blob: fallbackBlob,
@@ -1819,7 +1821,7 @@ class ImageConverter {
 
                 progressCallback(100);
                 const convertedName = this.generateFileName(imageData.name, normalizedFormat, sizeName);
-                
+
                 resolve({
                     original: imageData,
                     blob: blob,
@@ -1839,8 +1841,8 @@ class ImageConverter {
         const normalizedFormat = this.normalizeFormat(format);
         // Keep the requested format extension even if we convert internally
         const formatExt = normalizedFormat;
-        
-        const namingPattern = this.customNaming.value === 'custom' 
+
+        const namingPattern = this.customNaming.value === 'custom'
             ? this.customNamingPattern.value || '{name}_{width}x{height}.{format}'
             : this.customNaming.value;
 
@@ -1888,7 +1890,7 @@ class ImageConverter {
         Object.keys(groupedResults).forEach((originalName, groupIndex) => {
             const results = groupedResults[originalName];
             const isMultipleSizes = results.length > 1;
-            
+
             if (isMultipleSizes) {
                 // Show grouped view for multiple sizes
                 const groupCard = document.createElement('div');
@@ -1899,9 +1901,9 @@ class ImageConverter {
                     </div>
                     <div class="results-grid">
                         ${results.map((converted, idx) => {
-                            const originalSize = converted.original.originalSize;
-                            const newSize = converted.size;
-                            return `
+                    const originalSize = converted.original.originalSize;
+                    const newSize = converted.size;
+                    return `
                                 <div class="result-item">
                                     <img src="${converted.url}" class="result-thumbnail" alt="${converted.name}">
                                     <div class="result-details">
@@ -1916,11 +1918,11 @@ class ImageConverter {
                                     </div>
                                 </div>
                             `;
-                        }).join('')}
+                }).join('')}
                     </div>
                 `;
                 this.resultsContainer.appendChild(groupCard);
-                
+
                 // Add Electron download handlers
                 if (window.electronAPI) {
                     groupCard.querySelectorAll('a[download]').forEach((link, idx) => {
@@ -1973,7 +1975,7 @@ class ImageConverter {
                 `;
 
                 this.resultsContainer.appendChild(resultCard);
-                
+
                 // Add Electron download handler
                 if (window.electronAPI) {
                     const downloadLink = resultCard.querySelector('a[download]');
@@ -2004,7 +2006,7 @@ class ImageConverter {
                 const arrayBuffer = await blob.arrayBuffer();
                 const BufferClass = window.electronAPI.Buffer || Buffer;
                 const buffer = BufferClass.from(arrayBuffer);
-                
+
                 const result = await window.electronAPI.saveFileDialog(converted.name);
                 if (!result.canceled && result.path) {
                     await window.electronAPI.writeFile(result.path, buffer);
@@ -2029,15 +2031,15 @@ class ImageConverter {
                 const settings = await new Promise((resolve) => {
                     chrome.storage.local.get(['askSaveLocation', 'downloadFolder'], resolve);
                 });
-                
+
                 const blob = await fetch(converted.url).then(r => r.blob());
                 const blobUrl = URL.createObjectURL(blob);
-                
+
                 let filename = converted.name;
                 if (settings.downloadFolder) {
                     filename = `${settings.downloadFolder}/${converted.name}`;
                 }
-                
+
                 chrome.downloads.download({
                     url: blobUrl,
                     filename: filename,
@@ -2087,7 +2089,7 @@ class ImageConverter {
                         // Use Buffer from electronAPI if available
                         const BufferClass = window.electronAPI.Buffer || Buffer;
                         const buffer = BufferClass.from(arrayBuffer);
-                        
+
                         const result = await window.electronAPI.saveFileDialog(converted.name);
                         if (!result.canceled && result.path) {
                             await window.electronAPI.writeFile(result.path, buffer);
@@ -2115,7 +2117,7 @@ class ImageConverter {
             await new Promise(resolve => setTimeout(resolve, 100));
             JSZipLoaded = typeof JSZip !== 'undefined';
         }
-        
+
         if (!JSZipLoaded) {
             const message = 'ZIP library not loaded. Please refresh the page.';
             if (this.isChromeExtension && chrome.notifications) {
@@ -2136,53 +2138,53 @@ class ImageConverter {
         const zip = new JSZip();
         const organizeByFormat = this.organizeByFormat.checked;
         const organizeBySize = this.organizeBySize.checked;
-        
+
         for (const converted of this.convertedImages) {
             const blob = await fetch(converted.url).then(r => r.blob());
-            
+
             let filePath = converted.name;
-            
+
             if (organizeByFormat) {
                 filePath = `${converted.format.toUpperCase()}/${filePath}`;
             }
-            
+
             if (organizeBySize) {
                 const sizeFolder = `${converted.width}x${converted.height}`;
-                filePath = organizeByFormat 
+                filePath = organizeByFormat
                     ? `${converted.format.toUpperCase()}/${sizeFolder}/${converted.name}`
                     : `${sizeFolder}/${filePath}`;
             }
-            
+
             zip.file(filePath, blob);
         }
 
         // Add readme if organized
         if (organizeByFormat || organizeBySize) {
             const readme = `Image Converter Pro - Generated Files\n` +
-                          `Generated: ${new Date().toLocaleString()}\n` +
-                          `Total files: ${this.convertedImages.length}\n`;
+                `Generated: ${new Date().toLocaleString()}\n` +
+                `Total files: ${this.convertedImages.length}\n`;
             zip.file('readme.txt', readme);
         }
 
-        const compressionLevel = this.zipCompressionLevel.value === 'fast' ? 1 : 
-                                this.zipCompressionLevel.value === 'maximum' ? 9 : 6;
-        
+        const compressionLevel = this.zipCompressionLevel.value === 'fast' ? 1 :
+            this.zipCompressionLevel.value === 'maximum' ? 9 : 6;
+
         const zipFileName = this.zipFileName.value.trim() || `converted_images_${Date.now()}`;
-        
+
         if (window.electronAPI) {
             // Use nodebuffer for Electron
-            let zipBuffer = await zip.generateAsync({ 
+            let zipBuffer = await zip.generateAsync({
                 type: 'nodebuffer',
                 compression: 'DEFLATE',
                 compressionOptions: { level: compressionLevel }
             });
-            
+
             // Ensure it's a proper Buffer (JSZip might return Uint8Array)
             const BufferClass = window.electronAPI.Buffer || Buffer;
             if (!BufferClass.isBuffer(zipBuffer)) {
                 zipBuffer = BufferClass.from(zipBuffer);
             }
-            
+
             const result = await window.electronAPI.saveZipDialog(`${zipFileName}.zip`);
             if (!result.canceled && result.path) {
                 await window.electronAPI.writeFile(result.path, zipBuffer);
@@ -2198,20 +2200,20 @@ class ImageConverter {
             const settings = await new Promise((resolve) => {
                 chrome.storage.local.get(['askSaveLocation', 'downloadFolder', 'showConversionComplete'], resolve);
             });
-            
-            const zipBlob = await zip.generateAsync({ 
+
+            const zipBlob = await zip.generateAsync({
                 type: 'blob',
                 compression: 'DEFLATE',
                 compressionOptions: { level: compressionLevel }
             });
-            
+
             const zipUrl = URL.createObjectURL(zipBlob);
-            
+
             let filename = `${zipFileName}.zip`;
             if (settings.downloadFolder) {
                 filename = `${settings.downloadFolder}/${zipFileName}.zip`;
             }
-            
+
             chrome.downloads.download({
                 url: zipUrl,
                 filename: filename,
@@ -2236,12 +2238,12 @@ class ImageConverter {
             });
         } else {
             // Browser fallback
-            const zipBlob = await zip.generateAsync({ 
+            const zipBlob = await zip.generateAsync({
                 type: 'blob',
                 compression: 'DEFLATE',
                 compressionOptions: { level: compressionLevel }
             });
-            
+
             const zipUrl = URL.createObjectURL(zipBlob);
             const link = document.createElement('a');
             link.href = zipUrl;
@@ -2271,14 +2273,14 @@ class ImageConverter {
 
     addToHistory() {
         if (this.convertedImages.length === 0) return;
-        
+
         const historyEntry = {
             timestamp: Date.now(),
             count: this.convertedImages.length,
             formats: [...new Set(this.convertedImages.map(img => img.format))],
             preview: this.convertedImages[0].url
         };
-        
+
         this.conversionHistory.push(historyEntry);
         this.saveHistory();
     }
@@ -2294,7 +2296,7 @@ class ImageConverter {
 
     displayHistory() {
         this.historyList.innerHTML = '';
-        
+
         if (this.conversionHistory.length === 0) {
             this.historyList.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No conversion history yet</p>';
             return;
@@ -2364,20 +2366,20 @@ class ImageConverter {
 
     updateUserPresetsUI() {
         this.userPresetsList.innerHTML = '';
-        
+
         if (Object.keys(this.userPresets).length === 0) {
             this.userPresetsSection.style.display = 'none';
             return;
         }
 
         this.userPresetsSection.style.display = 'block';
-        
+
         Object.keys(this.userPresets).forEach(presetName => {
             const btn = document.createElement('button');
             btn.className = 'user-preset-btn';
             btn.textContent = presetName;
             btn.innerHTML = `${presetName} <span class="delete-preset" data-preset="${presetName}">×</span>`;
-            
+
             btn.addEventListener('click', (e) => {
                 if (e.target.classList.contains('delete-preset')) {
                     e.stopPropagation();
@@ -2386,7 +2388,7 @@ class ImageConverter {
                 }
                 this.applyPreset(presetName);
             });
-            
+
             this.userPresetsList.appendChild(btn);
         });
     }
@@ -2470,7 +2472,7 @@ class ImageConverter {
             this.quickActions.style.display = this.images.length > 0 ? 'block' : 'none';
         }
     }
-    
+
 
     // Crop functionality
     openCropModal() {
@@ -2486,15 +2488,15 @@ class ImageConverter {
         const cropY = document.getElementById('cropY');
         const cropWidth = document.getElementById('cropWidth');
         const cropHeight = document.getElementById('cropHeight');
-        
+
         if (!modal || !canvas || !cropX || !cropY || !cropWidth || !cropHeight) {
             console.error('Crop modal elements not found');
             return;
         }
-        
+
         // Use the image element directly if available, otherwise create from file
         const img = image.image || new Image();
-        
+
         if (image.image && image.image.complete) {
             // Image is already loaded
             const maxWidth = 700;
@@ -2503,19 +2505,19 @@ class ImageConverter {
             canvas.height = image.image.height * scale;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(image.image, 0, 0, canvas.width, canvas.height);
-            
+
             // Initialize crop values
             cropX.value = 0;
             cropY.value = 0;
             cropWidth.value = Math.floor(canvas.width);
             cropHeight.value = Math.floor(canvas.height);
-            
+
             // Add event listeners for crop controls
             cropX.addEventListener('input', () => this.updateCropPreview());
             cropY.addEventListener('input', () => this.updateCropPreview());
             cropWidth.addEventListener('input', () => this.updateCropPreview());
             cropHeight.addEventListener('input', () => this.updateCropPreview());
-            
+
             this.updateCropPreview();
             modal.style.display = 'flex';
         } else {
@@ -2530,19 +2532,19 @@ class ImageConverter {
                         canvas.height = img.height * scale;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        
+
                         // Initialize crop values
                         cropX.value = 0;
                         cropY.value = 0;
                         cropWidth.value = Math.floor(canvas.width);
                         cropHeight.value = Math.floor(canvas.height);
-                        
+
                         // Add event listeners for crop controls
                         cropX.addEventListener('input', () => this.updateCropPreview());
                         cropY.addEventListener('input', () => this.updateCropPreview());
                         cropWidth.addEventListener('input', () => this.updateCropPreview());
                         cropHeight.addEventListener('input', () => this.updateCropPreview());
-                        
+
                         this.updateCropPreview();
                     };
                     img.onerror = () => {
@@ -2565,42 +2567,42 @@ class ImageConverter {
     updateCropPreview() {
         const canvas = document.getElementById('cropCanvas');
         if (!canvas || this.currentEditingImageIndex === null || !this.images[this.currentEditingImageIndex]) return;
-        
+
         const ctx = canvas.getContext('2d');
         const cropX = document.getElementById('cropX');
         const cropY = document.getElementById('cropY');
         const cropWidth = document.getElementById('cropWidth');
         const cropHeight = document.getElementById('cropHeight');
-        
+
         if (!cropX || !cropY || !cropWidth || !cropHeight) return;
-        
+
         const x = parseInt(cropX.value) || 0;
         const y = parseInt(cropY.value) || 0;
         const w = parseInt(cropWidth.value) || 100;
         const h = parseInt(cropHeight.value) || 100;
-        
+
         // Redraw image
         const image = this.images[this.currentEditingImageIndex];
         const drawPreview = (imgElement) => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(imgElement, 0, 0, canvas.width, canvas.height);
-            
+
             // Draw crop overlay
             ctx.strokeStyle = '#6366f1';
             ctx.lineWidth = 2;
             ctx.setLineDash([5, 5]);
             ctx.strokeRect(x, y, w, h);
             ctx.setLineDash([]);
-            
+
             // Draw corner handles
             const handleSize = 8;
             ctx.fillStyle = '#6366f1';
-            ctx.fillRect(x - handleSize/2, y - handleSize/2, handleSize, handleSize);
-            ctx.fillRect(x + w - handleSize/2, y - handleSize/2, handleSize, handleSize);
-            ctx.fillRect(x - handleSize/2, y + h - handleSize/2, handleSize, handleSize);
-            ctx.fillRect(x + w - handleSize/2, y + h - handleSize/2, handleSize, handleSize);
+            ctx.fillRect(x - handleSize / 2, y - handleSize / 2, handleSize, handleSize);
+            ctx.fillRect(x + w - handleSize / 2, y - handleSize / 2, handleSize, handleSize);
+            ctx.fillRect(x - handleSize / 2, y + h - handleSize / 2, handleSize, handleSize);
+            ctx.fillRect(x + w - handleSize / 2, y + h - handleSize / 2, handleSize, handleSize);
         };
-        
+
         if (image.image && image.image.complete) {
             drawPreview(image.image);
         } else if (image.file) {
@@ -2619,33 +2621,33 @@ class ImageConverter {
         if (this.currentEditingImageIndex === null) return;
         const image = this.images[this.currentEditingImageIndex];
         if (!image) return;
-        
+
         const cropCanvas = document.getElementById('cropCanvas');
         const cropX = document.getElementById('cropX');
         const cropY = document.getElementById('cropY');
         const cropWidth = document.getElementById('cropWidth');
         const cropHeight = document.getElementById('cropHeight');
-        
+
         if (!cropCanvas || !cropX || !cropY || !cropWidth || !cropHeight) return;
-        
+
         const x = parseInt(cropX.value) || 0;
         const y = parseInt(cropY.value) || 0;
         const w = parseInt(cropWidth.value) || 100;
         const h = parseInt(cropHeight.value) || 100;
-        
+
         const processCrop = (imgElement) => {
             const scale = imgElement.width / cropCanvas.width;
             const actualX = x * scale;
             const actualY = y * scale;
             const actualW = w * scale;
             const actualH = h * scale;
-            
+
             const canvas = document.createElement('canvas');
             canvas.width = actualW;
             canvas.height = actualH;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(imgElement, actualX, actualY, actualW, actualH, 0, 0, actualW, actualH);
-            
+
             canvas.toBlob((blob) => {
                 if (!blob) {
                     alert('Failed to crop image. Please try again.');
@@ -2670,7 +2672,7 @@ class ImageConverter {
                 reader.readAsDataURL(blob);
             }, 'image/png');
         };
-        
+
         if (image.image && image.image.complete) {
             processCrop(image.image);
         } else if (image.file) {
@@ -2693,9 +2695,9 @@ class ImageConverter {
         const cropY = document.getElementById('cropY');
         const cropWidth = document.getElementById('cropWidth');
         const cropHeight = document.getElementById('cropHeight');
-        
+
         if (!canvas || !cropX || !cropY || !cropWidth || !cropHeight) return;
-        
+
         cropX.value = 0;
         cropY.value = 0;
         cropWidth.value = Math.floor(canvas.width);
@@ -2711,11 +2713,11 @@ class ImageConverter {
         }
         const image = this.images[0];
         if (!image) return;
-        
+
         const processRotation = (imgElement) => {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            
+
             if (degrees === 90 || degrees === -90) {
                 canvas.width = imgElement.height;
                 canvas.height = imgElement.width;
@@ -2723,11 +2725,11 @@ class ImageConverter {
                 canvas.width = imgElement.width;
                 canvas.height = imgElement.height;
             }
-            
+
             ctx.translate(canvas.width / 2, canvas.height / 2);
             ctx.rotate(degrees * Math.PI / 180);
             ctx.drawImage(imgElement, -imgElement.width / 2, -imgElement.height / 2);
-            
+
             canvas.toBlob((blob) => {
                 if (!blob) {
                     alert('Failed to rotate image. Please try again.');
@@ -2751,7 +2753,7 @@ class ImageConverter {
                 reader.readAsDataURL(blob);
             }, 'image/png');
         };
-        
+
         if (image.image && image.image.complete) {
             processRotation(image.image);
         } else if (image.file) {
@@ -2775,13 +2777,13 @@ class ImageConverter {
         }
         const image = this.images[0];
         if (!image) return;
-        
+
         const processFlip = (imgElement) => {
             const canvas = document.createElement('canvas');
             canvas.width = imgElement.width;
             canvas.height = imgElement.height;
             const ctx = canvas.getContext('2d');
-            
+
             if (direction === 'horizontal') {
                 ctx.translate(canvas.width, 0);
                 ctx.scale(-1, 1);
@@ -2789,9 +2791,9 @@ class ImageConverter {
                 ctx.translate(0, canvas.height);
                 ctx.scale(1, -1);
             }
-            
+
             ctx.drawImage(imgElement, 0, 0);
-            
+
             canvas.toBlob((blob) => {
                 if (!blob) {
                     alert('Failed to flip image. Please try again.');
@@ -2815,7 +2817,7 @@ class ImageConverter {
                 reader.readAsDataURL(blob);
             }, 'image/png');
         };
-        
+
         if (image.image && image.image.complete) {
             processFlip(image.image);
         } else if (image.file) {
@@ -2840,24 +2842,24 @@ class ImageConverter {
         }
         const image = this.images[0];
         if (!image) return;
-        
+
         this.currentEditingImageIndex = 0;
         const modal = document.getElementById('optimizeModal');
         const beforePreview = document.getElementById('optimizeBeforePreview');
         const beforeSize = document.getElementById('optimizeBeforeSize');
-        
+
         if (!modal || !beforePreview || !beforeSize) {
             console.error('Optimize modal elements not found');
             return;
         }
-        
+
         // Clear previous content
         beforePreview.innerHTML = '<p style="color: var(--text-secondary);">Loading...</p>';
-        
+
         // Load image using Image object to handle blob URLs properly
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        
+
         img.onload = () => {
             // Create a canvas to display the image
             const canvas = document.createElement('canvas');
@@ -2866,23 +2868,23 @@ class ImageConverter {
             const maxHeight = 300;
             let width = img.width;
             let height = img.height;
-            
+
             // Scale down if too large
             if (width > maxWidth || height > maxHeight) {
                 const scale = Math.min(maxWidth / width, maxHeight / height);
                 width = width * scale;
                 height = height * scale;
             }
-            
+
             canvas.width = width;
             canvas.height = height;
             ctx.drawImage(img, 0, 0, width, height);
-            
+
             // Display the canvas
             beforePreview.innerHTML = '';
             beforePreview.appendChild(canvas);
         };
-        
+
         img.onerror = () => {
             // Try to load as blob URL or data URL
             if (image.file) {
@@ -2896,13 +2898,13 @@ class ImageConverter {
                         const maxHeight = 300;
                         let width = img2.width;
                         let height = img2.height;
-                        
+
                         if (width > maxWidth || height > maxHeight) {
                             const scale = Math.min(maxWidth / width, maxHeight / height);
                             width = width * scale;
                             height = height * scale;
                         }
-                        
+
                         canvas.width = width;
                         canvas.height = height;
                         ctx.drawImage(img2, 0, 0, width, height);
@@ -2922,7 +2924,7 @@ class ImageConverter {
                 beforePreview.innerHTML = '<p style="color: var(--danger);">Failed to load image</p>';
             }
         };
-        
+
         // Load image from image element or file
         if (image.image && image.image.complete) {
             // Create data URL from image element
@@ -2941,18 +2943,18 @@ class ImageConverter {
         } else {
             beforePreview.innerHTML = '<p style="color: var(--danger);">Image data not available</p>';
         }
-        
+
         if (image.file) {
             beforeSize.textContent = `Size: ${this.formatFileSize(image.file.size)}`;
         } else {
             beforeSize.textContent = 'Size: Unknown';
         }
-        
+
         // Wait a bit for image to load, then update preview
         setTimeout(() => {
             this.updateOptimizePreview();
         }, 100);
-        
+
         modal.style.display = 'flex';
     }
 
@@ -2960,36 +2962,36 @@ class ImageConverter {
         if (this.currentEditingImageIndex === null) return;
         const image = this.images[this.currentEditingImageIndex];
         if (!image) return;
-        
+
         const optimizeQuality = document.getElementById('optimizeQuality');
         const afterPreview = document.getElementById('optimizeAfterPreview');
         const afterSize = document.getElementById('optimizeAfterSize');
-        
+
         if (!optimizeQuality || !afterPreview || !afterSize) return;
-        
+
         const quality = parseInt(optimizeQuality.value) || 80;
-        
+
         // Show loading state
         afterPreview.innerHTML = '<p style="color: var(--text-secondary);">Generating preview...</p>';
-        
+
         // Function to process image
         const processImage = (imageSrc) => {
             const img = new Image();
             img.crossOrigin = 'anonymous';
-            
+
             img.onload = () => {
                 const canvas = document.createElement('canvas');
                 canvas.width = img.width;
                 canvas.height = img.height;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0);
-                
+
                 canvas.toBlob((blob) => {
                     if (!blob) {
                         afterPreview.innerHTML = '<p style="color: var(--danger);">Failed to generate preview</p>';
                         return;
                     }
-                    
+
                     // Create preview canvas
                     const previewCanvas = document.createElement('canvas');
                     const previewCtx = previewCanvas.getContext('2d');
@@ -2997,26 +2999,26 @@ class ImageConverter {
                     const maxHeight = 300;
                     let width = img.width;
                     let height = img.height;
-                    
+
                     if (width > maxWidth || height > maxHeight) {
                         const scale = Math.min(maxWidth / width, maxHeight / height);
                         width = width * scale;
                         height = height * scale;
                     }
-                    
+
                     previewCanvas.width = width;
                     previewCanvas.height = height;
                     previewCtx.drawImage(img, 0, 0, width, height);
-                    
+
                     afterPreview.innerHTML = '';
                     afterPreview.appendChild(previewCanvas);
-                    
+
                     const originalSize = image.file?.size || blob.size;
                     const saved = originalSize > blob.size ? Math.round((1 - blob.size / originalSize) * 100) : 0;
                     afterSize.textContent = `Size: ${this.formatFileSize(blob.size)}${saved > 0 ? ` (${saved}% smaller)` : ''}`;
                 }, 'image/jpeg', quality / 100);
             };
-            
+
             img.onerror = () => {
                 // Try loading from file if URL fails
                 if (image.file) {
@@ -3029,33 +3031,33 @@ class ImageConverter {
                             canvas.height = img2.height;
                             const ctx = canvas.getContext('2d');
                             ctx.drawImage(img2, 0, 0);
-                            
+
                             canvas.toBlob((blob) => {
                                 if (!blob) {
                                     afterPreview.innerHTML = '<p style="color: var(--danger);">Failed to generate preview</p>';
                                     return;
                                 }
-                                
+
                                 const previewCanvas = document.createElement('canvas');
                                 const previewCtx = previewCanvas.getContext('2d');
                                 const maxWidth = 400;
                                 const maxHeight = 300;
                                 let width = img2.width;
                                 let height = img2.height;
-                                
+
                                 if (width > maxWidth || height > maxHeight) {
                                     const scale = Math.min(maxWidth / width, maxHeight / height);
                                     width = width * scale;
                                     height = height * scale;
                                 }
-                                
+
                                 previewCanvas.width = width;
                                 previewCanvas.height = height;
                                 previewCtx.drawImage(img2, 0, 0, width, height);
-                                
+
                                 afterPreview.innerHTML = '';
                                 afterPreview.appendChild(previewCanvas);
-                                
+
                                 const originalSize = image.file?.size || blob.size;
                                 const saved = originalSize > blob.size ? Math.round((1 - blob.size / originalSize) * 100) : 0;
                                 afterSize.textContent = `Size: ${this.formatFileSize(blob.size)}${saved > 0 ? ` (${saved}% smaller)` : ''}`;
@@ -3074,10 +3076,10 @@ class ImageConverter {
                     afterPreview.innerHTML = '<p style="color: var(--danger);">Failed to load image</p>';
                 }
             };
-            
+
             img.src = imageSrc;
         };
-        
+
         // Try to load from URL first
         if (image.url) {
             processImage(image.url);
@@ -3100,7 +3102,7 @@ class ImageConverter {
         if (this.currentEditingImageIndex === null) return;
         const image = this.images[this.currentEditingImageIndex];
         const quality = parseInt(document.getElementById('optimizeQuality').value) || 80;
-        
+
         const img = new Image();
         img.onload = () => {
             const canvas = document.createElement('canvas');
@@ -3108,7 +3110,7 @@ class ImageConverter {
             canvas.height = img.height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0);
-            
+
             canvas.toBlob((blob) => {
                 const url = URL.createObjectURL(blob);
                 image.url = url;
@@ -3140,10 +3142,10 @@ class ImageConverter {
         if (this.currentEditingImageIndex === null) return;
         const image = this.images[this.currentEditingImageIndex];
         if (!image) return;
-        
+
         const canvas = document.getElementById('watermarkPreview');
         if (!canvas) return;
-        
+
         const ctx = canvas.getContext('2d');
         const watermarkType = document.getElementById('watermarkType');
         const watermarkPosition = document.getElementById('watermarkPosition');
@@ -3151,48 +3153,48 @@ class ImageConverter {
         const watermarkText = document.getElementById('watermarkText');
         const watermarkFontSize = document.getElementById('watermarkFontSize');
         const watermarkColor = document.getElementById('watermarkColor');
-        
+
         if (!watermarkType || !watermarkPosition || !watermarkOpacity) return;
-        
+
         const drawWatermark = (imgElement) => {
             canvas.width = imgElement.width;
             canvas.height = imgElement.height;
             ctx.drawImage(imgElement, 0, 0);
-            
+
             const type = watermarkType.value;
             const position = watermarkPosition.value;
             const opacity = parseInt(watermarkOpacity.value) / 100;
-            
+
             ctx.globalAlpha = opacity;
-            
+
             if (type === 'text' && watermarkText && watermarkFontSize && watermarkColor) {
                 const text = watermarkText.value || '© 2024';
                 const fontSize = parseInt(watermarkFontSize.value) || 24;
                 const color = watermarkColor.value || '#ffffff';
-                
+
                 ctx.font = `bold ${fontSize}px Arial`;
                 ctx.fillStyle = color;
                 ctx.strokeStyle = '#000000';
                 ctx.lineWidth = 2;
-                
+
                 const metrics = ctx.measureText(text);
                 let x, y;
-                
-                switch(position) {
+
+                switch (position) {
                     case 'top-left': x = 20; y = fontSize + 20; break;
                     case 'top-right': x = canvas.width - metrics.width - 20; y = fontSize + 20; break;
                     case 'bottom-left': x = 20; y = canvas.height - 20; break;
                     case 'bottom-right': x = canvas.width - metrics.width - 20; y = canvas.height - 20; break;
                     default: x = (canvas.width - metrics.width) / 2; y = canvas.height / 2;
                 }
-                
+
                 ctx.strokeText(text, x, y);
                 ctx.fillText(text, x, y);
             }
-            
+
             ctx.globalAlpha = 1.0;
         };
-        
+
         if (image.image && image.image.complete) {
             drawWatermark(image.image);
         } else if (image.file) {
@@ -3211,57 +3213,57 @@ class ImageConverter {
         if (this.currentEditingImageIndex === null) return;
         const image = this.images[this.currentEditingImageIndex];
         if (!image) return;
-        
+
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        
+
         const watermarkType = document.getElementById('watermarkType');
         const watermarkPosition = document.getElementById('watermarkPosition');
         const watermarkOpacity = document.getElementById('watermarkOpacity');
         const watermarkText = document.getElementById('watermarkText');
         const watermarkFontSize = document.getElementById('watermarkFontSize');
         const watermarkColor = document.getElementById('watermarkColor');
-        
+
         if (!watermarkType || !watermarkPosition || !watermarkOpacity) return;
-        
+
         const processWatermark = (imgElement) => {
             canvas.width = imgElement.width;
             canvas.height = imgElement.height;
             ctx.drawImage(imgElement, 0, 0);
-            
+
             const type = watermarkType.value;
             const position = watermarkPosition.value;
             const opacity = parseInt(watermarkOpacity.value) / 100;
-            
+
             ctx.globalAlpha = opacity;
-            
+
             if (type === 'text' && watermarkText && watermarkFontSize && watermarkColor) {
                 const text = watermarkText.value || '© 2024';
                 const fontSize = parseInt(watermarkFontSize.value) || 24;
                 const color = watermarkColor.value || '#ffffff';
-                
+
                 ctx.font = `bold ${fontSize}px Arial`;
                 ctx.fillStyle = color;
                 ctx.strokeStyle = '#000000';
                 ctx.lineWidth = 2;
-                
+
                 const metrics = ctx.measureText(text);
                 let x, y;
-                
-                switch(position) {
+
+                switch (position) {
                     case 'top-left': x = 20; y = fontSize + 20; break;
                     case 'top-right': x = canvas.width - metrics.width - 20; y = fontSize + 20; break;
                     case 'bottom-left': x = 20; y = canvas.height - 20; break;
                     case 'bottom-right': x = canvas.width - metrics.width - 20; y = canvas.height - 20; break;
                     default: x = (canvas.width - metrics.width) / 2; y = canvas.height / 2;
                 }
-                
+
                 ctx.strokeText(text, x, y);
                 ctx.fillText(text, x, y);
             }
-            
+
             ctx.globalAlpha = 1.0;
-            
+
             canvas.toBlob((blob) => {
                 if (!blob) {
                     alert('Failed to apply watermark. Please try again.');
@@ -3286,7 +3288,7 @@ class ImageConverter {
                 reader.readAsDataURL(blob);
             }, 'image/png');
         };
-        
+
         if (image.image && image.image.complete) {
             processWatermark(image.image);
         } else if (image.file) {
@@ -3312,17 +3314,17 @@ class ImageConverter {
         const image = this.images[0];
         const modal = document.getElementById('metadataModal');
         const content = document.getElementById('metadataContent');
-        
+
         content.innerHTML = '<p>Loading metadata...</p>';
         modal.style.display = 'flex';
-        
+
         const metadata = {
             name: image.name || 'Unknown',
             size: image.file ? this.formatFileSize(image.file.size) : 'Unknown',
             type: image.file?.type || 'Unknown',
             dimensions: 'Loading...'
         };
-        
+
         // Load image dimensions from image element or file
         if (image.image && image.image.complete) {
             metadata.dimensions = `${image.image.width} × ${image.image.height} pixels`;
@@ -3351,7 +3353,7 @@ class ImageConverter {
     displayMetadata(metadata) {
         const content = document.getElementById('metadataContent');
         if (!content) return;
-        
+
         content.innerHTML = `
             <div style="display: grid; gap: 10px;">
                 <div><strong>File Name:</strong> ${metadata.name}</div>
@@ -3366,17 +3368,17 @@ class ImageConverter {
         if (this.images.length === 0) return;
         const image = this.images[0];
         if (!image) return;
-        
+
         const metadata = {
             name: image.name,
             size: image.file?.size,
             type: image.file?.type,
             timestamp: new Date().toISOString()
         };
-        
+
         const blob = new Blob([JSON.stringify(metadata, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        
+
         if (this.isChromeExtension && chrome.downloads) {
             chrome.downloads.download({
                 url: url,
@@ -3413,25 +3415,25 @@ class ImageConverter {
         const renamePattern = document.getElementById('renamePattern');
         const renameCustom = document.getElementById('renameCustom');
         const renameStartNumber = document.getElementById('renameStartNumber');
-        
+
         if (!previewList || !renamePattern || !renameStartNumber) return;
-        
+
         const pattern = renamePattern.value;
         const custom = (renameCustom && renameCustom.value) ? renameCustom.value : 'image_{#}';
         const startNumber = parseInt(renameStartNumber.value) || 1;
-        
+
         previewList.innerHTML = '';
-        
+
         this.images.forEach((image, index) => {
             const div = document.createElement('div');
             div.style.padding = '8px';
             div.style.borderBottom = '1px solid var(--border)';
             div.style.display = 'flex';
             div.style.justifyContent = 'space-between';
-            
+
             const originalName = image.name || `image_${index + 1}`;
             let newName = originalName;
-            
+
             if (pattern === 'custom') {
                 newName = custom.replace('{#}', startNumber + index)
                     .replace('{name}', originalName.split('.')[0])
@@ -3449,7 +3451,7 @@ class ImageConverter {
                 const ext = originalName.split('.').pop() || 'png';
                 newName = `${base}_${startNumber + index}.${ext}`;
             }
-            
+
             div.innerHTML = `
                 <span style="color: var(--text-secondary);">${originalName}</span>
                 <span style="color: var(--primary); font-weight: 600;">→ ${newName}</span>
@@ -3462,17 +3464,17 @@ class ImageConverter {
         const renamePattern = document.getElementById('renamePattern');
         const renameCustom = document.getElementById('renameCustom');
         const renameStartNumber = document.getElementById('renameStartNumber');
-        
+
         if (!renamePattern || !renameStartNumber) return;
-        
+
         const pattern = renamePattern.value;
         const custom = (renameCustom && renameCustom.value) ? renameCustom.value : 'image_{#}';
         const startNumber = parseInt(renameStartNumber.value) || 1;
-        
+
         this.images.forEach((image, index) => {
             const originalName = image.name || `image_${index + 1}`;
             let newName = originalName;
-            
+
             if (pattern === 'custom') {
                 newName = custom.replace('{#}', startNumber + index)
                     .replace('{name}', originalName.split('.')[0])
@@ -3490,10 +3492,10 @@ class ImageConverter {
                 const ext = originalName.split('.').pop() || 'png';
                 newName = `${base}_${startNumber + index}.${ext}`;
             }
-            
+
             image.name = newName;
         });
-        
+
         this.updateImageGrid();
         this.closeModal('renameModal');
     }
@@ -3511,7 +3513,7 @@ let imageConverter;
 document.addEventListener('DOMContentLoaded', async () => {
     imageConverter = new ImageConverter();
     window.imageConverter = imageConverter; // Make globally accessible for inline onclick handlers
-    
+
     // Handle Chrome extension initialization
     if (imageConverter.isChromeExtension) {
         // Setup options link
